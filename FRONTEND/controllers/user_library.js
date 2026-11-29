@@ -7,9 +7,6 @@
     if (!accesoPermitido) return;
 
     const POR_PAGINA = 6;
-
-    const CLASIFICACIONES = { E: "E · Todos", T: "T · +13", M: "M · +17" };
-
     let biblioteca = [];   // Videojuegos adquiridos (en orden de adquisición)
     let favoritos = [];    // Videojuegos favoritos (en orden en que se agregaron)
 
@@ -235,46 +232,7 @@
         pintar("favoritos");
     }
 
-    function fichaDetalle(juego) {
-        const adquirido = esAdquirido(juego.id);
-        const retirado = juego.estado === "retirado";
-
-        const estado = adquirido
-            ? `Adquirido - ${retirado ? "Retirado del catálogo" : "Disponible en el catálogo"}`
-            : `Pendiente de adquirir - ${juego.precio_creditos} créditos`;
-
-        return `
-            <div class="modal-header">
-                <h2 class="modal-title" id="tituloDetalleJuego">${escapar(juego.titulo)}</h2>
-                <button aria-label="Cerrar" class="btn-close" data-bs-dismiss="modal" type="button"></button>
-            </div>
-            <div class="modal-body d-flex flex-column gap-3">
-                <p class="info-modal mb-0">${escapar(juego.descripcion)}</p>
-                <div>
-                    <span class="fila-label">Desarrollador</span>
-                    <div class="fila-valor">${escapar(juego.desarrollador)}</div>
-                </div>
-                <div>
-                    <span class="fila-label">Categoría y clasificación</span>
-                    <div class="fila-valor">${escapar(juego.genero)} - ${escapar(CLASIFICACIONES[juego.clasificacion_edad] || juego.clasificacion_edad)}</div>
-                </div>
-                <div>
-                    <span class="fila-label">Calificación promedio</span>
-                    <div class="fila-valor">${textoCalificacion(juego)}</div>
-                </div>
-                <div>
-                    <span class="fila-label">Contenido adicional</span>
-                    <div class="fila-valor">${juego.dlcs.length === 0
-                ? "Sin DLC"
-                : juego.dlcs.map((dlc) => escapar(dlc.nombre)).join(" · ")}</div>
-                </div>
-                <p class="fila-meta mb-0">${estado}</p>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Cerrar</button>
-                <a class="btn btn-primary" href="store.html">Ir al catálogo</a>
-            </div>`;
-    }
+    
 
 
     // ---------- Carga ----------
@@ -341,13 +299,15 @@
         if (!juego) return;
 
         if (boton.dataset.accion === "detalle") {
-            el("modalDetalleJuego").querySelector(".modal-content").innerHTML = fichaDetalle(juego);
-
-            bootstrap.Modal.getOrCreateInstance(el("modalDetalleJuego")).show();
+            window.abrirFichaJuego(juego);   // La misma ficha del catálogo (store.js)
         } else if (boton.dataset.accion === "resena") {
             abrirResena(juego);
         }
     });
+    // Al cerrar la ficha o la compra se vuelve a consultar: pudo cambiar algo
+    for (const id of ["modalJuego", "modalAdquirir"]) {
+        el(id).addEventListener("hidden.bs.modal", () => cargar());
+    }
 
     // Agregar o quitar un favorito
     document.querySelector("main").addEventListener("change", (event) => {

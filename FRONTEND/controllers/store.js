@@ -348,13 +348,14 @@
                     <span class="precio-modal">${juego.precio_creditos} créditos</span>
                     ${esJugador ? `<span class="fila-meta" id="saldoModalJuego">Tu saldo: ${usuario.creditos} créditos</span>` : ""}
                     ${esPublico ? `<span class="fila-meta">Consulta libre · Adquisición con sesión</span>` : ""}
-                </div>
+                    ${juego.estado === "retirado" ? `<span class="fila-meta">Retirado del catálogo</span>` : ""}
+                    </div>
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
                     ${esJugador && enBiblioteca.has(juego.id)
                 ? `<button type="button" class="btn btn-primary btn-grande" disabled>En tu biblioteca</button>`
                 : ""}
-                    ${esJugador && !enBiblioteca.has(juego.id) ? `<button type="button" class="btn btn-primary btn-grande" data-bs-toggle="modal"
+                    ${esJugador && !enBiblioteca.has(juego.id) && juego.estado !== "retirado" ? `<button type="button" class="btn btn-primary btn-grande" data-bs-toggle="modal"
                         data-bs-target="#modalAdquirir">Adquirir</button>` : ""}
                     ${esPublico ? `<button type="button" class="btn btn-primary btn-grande" data-bs-toggle="modal"
                         data-bs-target="#modalAccesoRequerido">Iniciar sesión para adquirir</button>` : ""}
@@ -402,7 +403,7 @@
     // ---------- Eventos ----------
 
     // Buscar y filtrar
-    formFiltros.addEventListener("submit", (event) => {
+    formFiltros?.addEventListener("submit", (event) => {
         event.preventDefault();
 
         cargarCatalogo(1);
@@ -410,7 +411,7 @@
 
 
 
-    formFiltros.addEventListener("change", (event) => {
+    formFiltros?.addEventListener("change", (event) => {
         if (event.target.name === "q" || event.target.name === "precio_max") return;
 
         cargarCatalogo(1);
@@ -419,7 +420,7 @@
 
     let temporizadorFiltros = null;
 
-    formFiltros.addEventListener("input", (event) => {
+    formFiltros?.addEventListener("input", (event) => {
         if (event.target.name !== "q" && event.target.name !== "precio_max") return;
 
         clearTimeout(temporizadorFiltros);
@@ -427,7 +428,7 @@
     });
 
     // Cambiar de página
-    el("listaPaginas").addEventListener("click", (event) => {
+    el("listaPaginas")?.addEventListener("click", (event) => {
         const enlace = event.target.closest("[data-pagina]");
 
         if (!enlace) return;
@@ -454,7 +455,7 @@
     });
 
     // Marcar o desmarcar un favorito
-    listaJuegos.addEventListener("change", (event) => {
+    listaJuegos?.addEventListener("change", (event) => {
         const casilla = event.target.closest(".check-favorito");
 
         if (!casilla || !esJugador) return;
@@ -747,19 +748,19 @@
         ).join("");
 
         return `
-            <form id="formResena" class="d-flex flex-column gap-2">
+            <form id="formResenaFicha" class="d-flex flex-column gap-2">
                 <label class="form-label mb-0" for="estrellasResena">
                     ${miResena ? "Tu reseña (puedes editarla)" : "Escribe una reseña (+10 créditos la primera vez)"}
                 </label>
                 <select class="form-select" id="estrellasResena">${opciones}</select>
                 <textarea class="form-control" id="textoResena" rows="3" maxlength="500"
                     placeholder="¿Qué te pareció el juego?">${miResena ? escapar(miResena.texto) : ""}</textarea>
-                <div id="mensajeResena"></div>
+                <div id="mensajeFicha"></div>
                 <div class="d-flex gap-2">
                     <button class="btn btn-primary" type="submit">
                         ${miResena ? "Guardar cambios" : "Publicar reseña"}
                     </button>
-                    ${miResena ? `<button class="btn btn-outline-danger" type="button" id="btnBorrarResena">Borrar</button>` : ""}
+                    ${miResena ? `<button class="btn btn-outline-danger" type="button" id="btnBorrarFicha">Borrar</button>` : ""}
                 </div>
             </form>`;
     }
@@ -784,7 +785,7 @@
     }
 
     function mostrarMensajeResena(texto, tipo) {
-        const mensaje = el("mensajeResena");
+        const mensaje = el("mensajeFicha");
 
         if (mensaje) {
             mensaje.innerHTML = `<div class="alert alert-${tipo} py-2 mb-0">${escapar(texto)}</div>`;
@@ -838,14 +839,14 @@
 
         if (textoModal) textoModal.textContent = textoCalificacion(juegoActual);
 
-        const textoTarjeta = listaJuegos.querySelector(`[data-juego-id="${juegoActual.id}"] .juego-calif`);
+        const textoTarjeta = listaJuegos?.querySelector(`[data-juego-id="${juegoActual.id}"] .juego-calif`);
 
         if (textoTarjeta) textoTarjeta.textContent = textoCalificacion(juegoActual);
     }
 
     // Publicar o guardar cambios
     modalJuego.addEventListener("submit", (event) => {
-        if (event.target.id !== "formResena") return;
+        if (event.target.id !== "formResenaFicha") return;
 
         event.preventDefault();
 
@@ -869,7 +870,7 @@
 
     // Borrar la reseña
         modalJuego.addEventListener("click", async (event) => {
-        if (event.target.id !== "btnBorrarResena") return;
+        if (event.target.id !== "btnBorrarFicha") return;
 
             if (!(await confirmar("Tu reseña se borrará para siempre.", { titulo: "¿Borrar tu reseña?", textoBoton: "Sí, borrar" }))) return;
 
@@ -898,7 +899,22 @@
 
     // ---------- Inicio ----------
 
-    cargarRelaciones()
-        .then(() => cargarCatalogo(1))
-        .then(abrirJuegoDesdeUrl);
+    if (formFiltros) {
+
+        cargarRelaciones()
+            .then(() => cargarCatalogo(1))
+            .then(abrirJuegoDesdeUrl);
+    } else {
+
+        const relaciones = cargarRelaciones();
+
+        window.abrirFichaJuego = (juego) => relaciones.then(() => {
+            juegosDesarrollador = [juego];
+
+            const origen = document.createElement("span");
+            origen.dataset.juegoId = juego.id;
+
+            bootstrap.Modal.getOrCreateInstance(modalJuego).show(origen);
+        });
+    }
 })();

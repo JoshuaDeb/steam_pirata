@@ -21,6 +21,7 @@
         rel="stylesheet" />
     <link href="../assets/styles/user_profile.css" rel="stylesheet" />
     <link href="../assets/styles/user_library.css" rel="stylesheet">
+    <link href="../assets/styles/ficha_juego.css" rel="stylesheet">
     <script src="https://kit.fontawesome.com/2d2e856ce3.js" crossorigin="anonymous"></script>
 </head>
 
@@ -349,11 +350,36 @@
         </div>
     </div>
 
-    <!-- MODAL DETALLES (se llena desde user_library.js) -->
-    <div aria-hidden="true" aria-labelledby="tituloDetalleJuego" class="modal fade" id="modalDetalleJuego"
-        tabindex="-1">
+    <!-- Ficha del videojuego: store.js la llena con los datos de la API. -->
+    <div class="modal fade" id="modalJuego" tabindex="-1" aria-labelledby="juegoTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-juego">
+            <div class="modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Perfil público del desarrollador: store.js lo llena con los datos de la API. -->
+    <div class="modal fade" id="modalDesarrollador" tabindex="-1" aria-labelledby="tituloDesarrollador" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-juego">
+            <div class="modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Confirmación para adquirir -->
+    <div class="modal fade" id="modalAdquirir" tabindex="-1" aria-labelledby="tituloModalAdquirir" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Aviso de éxito al adquirir -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toastExito" class="toast align-items-center text-bg-success border-0" role="status"
+            aria-live="polite" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="toastExitoTexto"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                    aria-label="Cerrar"></button>
+            </div>
         </div>
     </div>
 
@@ -365,6 +391,7 @@
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
+    <script src="../controllers/store.js"></script>
     <script src="../controllers/user_library.js"></script>
 </body>
 
