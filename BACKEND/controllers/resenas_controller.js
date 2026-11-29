@@ -281,7 +281,7 @@ async function crearResena(req, res) {
                     filtro,
                     actualizacion,
                     {
-                        new: true,
+                        returnDocument: "after",
                         session,
                         runValidators: true
                     }

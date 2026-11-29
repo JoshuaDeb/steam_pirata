@@ -400,7 +400,7 @@ async function aceptarSolicitud(req, res) {
                 $inc: { __v: 1 }
             },
             {
-                new: true,
+                returnDocument: "after",
                 runValidators: true
             }
         );

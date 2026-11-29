@@ -62,7 +62,7 @@ async function actualizarNombre(req, res) {
         const usuario = await Usuario.findByIdAndUpdate(
             id,
             { nombre_usuario: nombre },
-            { new: true, runValidators: true }
+            { returnDocument: "after", runValidators: true }
         ).lean();
 
         if (!usuario) {
@@ -130,7 +130,7 @@ async function actualizarCorreo(req, res) {
         const usuario = await Usuario.findByIdAndUpdate(
             id,
             { correo: email },
-            { new: true, runValidators: true }
+            { returnDocument: "after", runValidators: true }
         ).lean();
 
         if (!usuario) {
@@ -750,7 +750,7 @@ async function agregarABiblioteca(req, res) {
                     }
                 },
                 {
-                    new: true,
+                    returnDocument: "after",
                     session,
                     runValidators: true
                 }
