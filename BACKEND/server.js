@@ -77,7 +77,6 @@ async function iniciarServidor() {
         for (const nombre of mongoose.modelNames()) {
             const modelo = mongoose.model(nombre);
             await modelo.init();
-            console.log(`Modelo preparado: ${nombre}`);
         }
 
         // Consultar las colecciones reales de MongoDB
@@ -85,14 +84,10 @@ async function iniciarServidor() {
 
         const nombres = colecciones.map(coleccion => coleccion.name).sort();
         const esperadas = ["amistades","resenas","usuarios","videojuegos"];
-        console.log("Colecciones:", nombres);
 
         if (nombres.join(",") !== esperadas.join(",")) {
             throw new Error("La base de datos no tiene las cuatro colecciones esperadas");
         }
-
-        console.log("Arquitectura de MongoDB verificada");
-        console.log("Modelos e índices preparados");
 
         app.listen(PORT, () => {
             console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
